@@ -1,0 +1,62 @@
+{
+  "name": "oei-candidate-r1455819325",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-07-15",
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oei-candidate-r1455819325-d1",
+      "database_id": "986ee87c-9a94-4233-b825-495bd189e854"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "132800fd21214c139da3499620917ba7"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "oei-candidate-r1455819325-r2"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "QUEUE",
+        "queue": "oei-candidate-r1455819325-queue"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "oei-candidate-r1455819325-queue",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5
+      }
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DURABLE_OBJECT",
+        "class_name": "InterviewDurableObject"
+      }
+    ]
+  },
+  "exports": {
+    "InterviewDurableObject": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "workflows": [
+    {
+      "name": "oei-candidate-r1455819325-workflow",
+      "binding": "WORKFLOW",
+      "class_name": "InterviewWorkflow"
+    }
+  ]
+}
