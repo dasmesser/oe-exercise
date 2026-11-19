@@ -1,4 +1,5 @@
 import { DurableObject, WorkflowEntrypoint } from "cloudflare:workers";
+import { handleTerminalApi } from "./api/http";
 import { teamBySlug } from "./domain/teams";
 import { renderBoardPage } from "./ui/board";
 
@@ -26,8 +27,11 @@ function html(body: string): Response {
 }
 
 export default {
-  fetch(request: Request): Response {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) {
+      return handleTerminalApi(request, env, url);
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", {
         status: 405,
