@@ -201,8 +201,12 @@ test("a team declared lost drops visibility in both directions and keeps unrelat
     Bravo: { x: 3, y: 4 },
     Charlie: { x: 5, y: 6 },
   });
+  assert.deepEqual(bravo.body.lost, ["Alpha"]);
   const alpha = await postApi("/api/v1/querying", { team: "Alpha" });
   assert.deepEqual(alpha.body.locations, { Alpha: { x: 1, y: 2 } });
+  const command = await postApi("/api/v1/querying", { team: "Command" });
+  assert.equal(Object.hasOwn(command.body.locations as object, "Alpha"), false);
+  assert.deepEqual(command.body.lost, ["Alpha"]);
 
   const bravoRow = await db.prepare("SELECT visibility FROM terminals WHERE slug = 'bravo'").first<{ visibility: number }>();
   assert.equal(bravoRow?.visibility, 32);

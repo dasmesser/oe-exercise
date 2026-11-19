@@ -23,6 +23,7 @@ export async function handleTerminalApi(request: Request, env: Env, url: URL): P
       api: "querying",
       evaluatedAt: result.evaluatedAt,
       declaredLost: result.declaredLost,
+      lost: result.terminals.filter((terminal) => terminal.status === "lost").map((terminal) => terminal.name),
       ...locationView(result.terminals, subject.subject),
     });
   }
@@ -92,6 +93,9 @@ function locationView(
   const locations: Record<string, { x: number | null; y: number | null }> = {};
   if (subject.kind === "command") {
     for (const terminal of terminals) {
+      if (terminal.status === "lost") {
+        continue;
+      }
       locations[terminal.name] = { x: terminal.x, y: terminal.y };
     }
     return { team: "Command", locations };
@@ -99,7 +103,8 @@ function locationView(
   const viewer = terminals.find((terminal) => terminal.slug === subject.team.slug);
   for (const terminal of terminals) {
     const seesSelf = terminal.slug === subject.team.slug;
-    if (seesSelf || (viewer !== undefined && hasVisibility(viewer.visibility, terminal.slug))) {
+    const seesOther = viewer !== undefined && terminal.status !== "lost" && hasVisibility(viewer.visibility, terminal.slug);
+    if (seesSelf || seesOther) {
       locations[terminal.name] = { x: terminal.x, y: terminal.y };
     }
   }
