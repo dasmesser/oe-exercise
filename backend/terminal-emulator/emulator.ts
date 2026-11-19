@@ -24,7 +24,7 @@ export type ReportEvent = {
 };
 
 export type ParsedArgs =
-  | { ok: true; baseUrl: string; config: SimulationConfig }
+  | { ok: true; baseUrl: string; intervalMs: number; config: SimulationConfig }
   | { ok: false; error: string };
 
 type TeamDraft = {
@@ -84,6 +84,7 @@ export async function postReports(
 
 export function parseArgs(argv: string[]): ParsedArgs {
   let baseUrl = "http://127.0.0.1:8787";
+  let intervalMs = 0;
   let turns: number | undefined;
   const drafts: TeamDraft[] = [];
   let current: TeamDraft | undefined;
@@ -108,6 +109,15 @@ export function parseArgs(argv: string[]): ParsedArgs {
         return { ok: false, error: "--base-url needs a value" };
       }
       baseUrl = value;
+      index += 1;
+      continue;
+    }
+    if (flag === "--interval-ms") {
+      const parsed = Number(value);
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        return { ok: false, error: "--interval-ms must be a whole number of milliseconds" };
+      }
+      intervalMs = parsed;
       index += 1;
       continue;
     }
@@ -182,7 +192,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     });
   }
 
-  return { ok: true, baseUrl, config: { turns, teams } };
+  return { ok: true, baseUrl, intervalMs, config: { turns, teams } };
 }
 
 export async function resetEmulator(baseUrl: string, fetchImpl: typeof fetch = fetch): Promise<void> {
@@ -201,7 +211,15 @@ export async function main(argv: string[], fetchImpl: typeof fetch = fetch): Pro
   }
   await resetEmulator(parsed.baseUrl, fetchImpl);
   const events = planReports(parsed.config);
-  await postReports(events, parsed.baseUrl, fetchImpl);
+  for (let turn = 1; turn <= parsed.config.turns; turn += 1) {
+    const batch = events.filter((event) => event.turn === turn);
+    if (batch.length > 0) {
+      await postReports(batch, parsed.baseUrl, fetchImpl);
+    }
+    if (parsed.intervalMs > 0 && turn < parsed.config.turns) {
+      await new Promise((resolve) => setTimeout(resolve, parsed.intervalMs));
+    }
+  }
 }
 
 function validateConfig(config: SimulationConfig): { ok: true; config: SimulationConfig } | { ok: false; error: string } {

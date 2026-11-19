@@ -6,10 +6,12 @@
     "dev": "wrangler dev",
     "simulate": "node --experimental-strip-types backend/terminal-emulator/run.ts",
     "test": "node --experimental-strip-types --test backend/src/*.test.ts backend/terminal-emulator/*.test.ts ui/src/*.test.ts",
+    "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "types": "wrangler types"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "miniflare": "4.20260708.1",
     "typescript": "5.9.3",
     "wrangler": "4.110.0"

@@ -8,6 +8,7 @@ npm run simulate -- --turns 4 \
 On start, the emulator clears every terminal. Reports, positions, visibility, and access history are removed before the first new report.
 --base-url defaults to http://127.0.0.1:8787.
 --turns is how many rounds the run lasts.
+--interval-ms waits that long between turns. The default is 0, so every turn is posted immediately.
 Each team needs --x, --y, and --speed.
 --will-get-lost stops that team after one report.
 --lost-after N stops it after N reports.
