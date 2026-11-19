@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node --experimental-strip-types --test backend/src/*.test.ts",
+    "simulate": "node --experimental-strip-types backend/terminal-emulator/run.ts",
+    "test": "node --experimental-strip-types --test backend/src/*.test.ts backend/terminal-emulator/*.test.ts",
     "typecheck": "tsc --noEmit",
     "types": "wrangler types"
   },
