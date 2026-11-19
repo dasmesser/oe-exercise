@@ -11,5 +11,5 @@
     "types": ["./worker-configuration.d.ts"]
   },
   "include": ["src/**/*.ts", "ui/**/*.ts", "backend/**/*.ts", "shared/**/*.ts", "worker-configuration.d.ts"],
-  "exclude": ["backend/**/*.test.ts"]
+  "exclude": ["**/*.test.ts"]
 }

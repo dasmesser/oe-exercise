@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "simulate": "node --experimental-strip-types backend/terminal-emulator/run.ts",
-    "test": "node --experimental-strip-types --test backend/src/*.test.ts backend/terminal-emulator/*.test.ts",
+    "test": "node --experimental-strip-types --test backend/src/*.test.ts backend/terminal-emulator/*.test.ts ui/src/*.test.ts",
     "typecheck": "tsc --noEmit",
     "types": "wrangler types"
   },
