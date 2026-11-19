@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseArgs, planReports, postReports, type ReportEvent } from "./emulator.ts";
+import { main, parseArgs, planReports, postReports, type ReportEvent } from "./emulator.ts";
 
 function sequenced(values: number[]): () => number {
   let index = 0;
@@ -112,6 +112,22 @@ test("arguments default to staying active, and lost-after defaults to one report
     { team: "bravo", willGetLost: true, turnsBeforeLost: 1 },
     { team: "echo", willGetLost: false, turnsBeforeLost: 1 },
     { team: "hotel", willGetLost: true, turnsBeforeLost: 2 },
+  ]);
+});
+
+test("the emulator clears stored terminals before it posts the first report", async () => {
+  const calls: string[] = [];
+  await main(
+    ["--turns", "1", "--base-url", "http://127.0.0.1:8787/", "--team", "alpha", "--x", "1", "--y", "2", "--speed", "0"],
+    async (input, init) => {
+      calls.push(`${init?.method ?? "GET"} ${String(input)}`);
+      return new Response("{}", { status: 200 });
+    },
+  );
+
+  assert.deepEqual(calls, [
+    "POST http://127.0.0.1:8787/api/v1/emulator/reset",
+    "POST http://127.0.0.1:8787/api/v1/reporting/alpha",
   ]);
 });
 

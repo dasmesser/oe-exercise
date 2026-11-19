@@ -4,7 +4,7 @@ import { Miniflare } from "miniflare";
 import { handleTerminalApi } from "./http.ts";
 import { queryingApi } from "./querying.ts";
 import { reportingApi } from "./reporting.ts";
-import { ensureTerminals } from "./terminals.ts";
+import { ensureTerminals, resetTerminals as clearStoredTerminals } from "./terminals.ts";
 
 let mf: Miniflare;
 let db: Awaited<ReturnType<Miniflare["getD1Database"]>>;
@@ -38,6 +38,29 @@ async function readTerminal(slug: string): Promise<{ status: string; last_report
   assert.ok(row, `expected a row for ${slug}`);
   return row;
 }
+
+test("reset returns every terminal to a fresh active row and deletes access history", async () => {
+  await resetTerminals();
+  await reportingApi(db, "alpha", new Date("2026-11-19T12:00:00.000Z"), { x: 4, y: 5 });
+  await db.prepare("UPDATE terminals SET status = 'lost', visibility = 64 WHERE slug = 'alpha'").run();
+  await db.prepare(
+    "INSERT INTO access_history (operation, viewer, target, performed_at) VALUES ('grant', 'alpha', 'bravo', '2026-11-19T12:00:00.000Z')",
+  ).run();
+
+  await clearStoredTerminals(db);
+
+  const row = await readTerminal("alpha");
+  assert.deepEqual(
+    { status: row.status, last_report_at: row.last_report_at },
+    { status: "active", last_report_at: null },
+  );
+  const position = await readPosition("alpha");
+  assert.deepEqual(position, { x: null, y: null, last_report_at: null });
+  const visibility = await db.prepare("SELECT visibility FROM terminals WHERE slug = 'alpha'").first<{ visibility: number }>();
+  assert.equal(visibility?.visibility, 0);
+  const history = await db.prepare("SELECT COUNT(*) AS count FROM access_history").first<{ count: number }>();
+  assert.equal(history?.count, 0);
+});
 
 test("reporting updates the stored last contact time for that team", async () => {
   await resetTerminals();

@@ -3,7 +3,7 @@ import type { Team } from "../../shared/teams.ts";
 import { permissionsApi } from "./permissions.ts";
 import { queryingApi } from "./querying.ts";
 import { reportingApi } from "./reporting.ts";
-import type { TerminalRecord } from "./terminals.ts";
+import { resetTerminals, type TerminalRecord } from "./terminals.ts";
 import { hasVisibility } from "./visibility.ts";
 
 type QuerySubject = { kind: "command" } | { kind: "team"; team: Team };
@@ -44,6 +44,14 @@ export async function handleTerminalApi(request: Request, env: Env, url: URL): P
       visibility: result.visibility,
       performedAt: result.performedAt,
     });
+  }
+
+  if (url.pathname === "/api/v1/emulator/reset") {
+    if (request.method !== "POST") {
+      return methodNotAllowed();
+    }
+    await resetTerminals(env.DB);
+    return json({ api: "emulator", reset: true });
   }
 
   const reportingMatch = /^\/api\/v1\/reporting\/([a-z]+)$/.exec(url.pathname);

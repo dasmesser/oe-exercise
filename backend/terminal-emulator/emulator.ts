@@ -185,11 +185,21 @@ export function parseArgs(argv: string[]): ParsedArgs {
   return { ok: true, baseUrl, config: { turns, teams } };
 }
 
+export async function resetEmulator(baseUrl: string, fetchImpl: typeof fetch = fetch): Promise<void> {
+  const root = baseUrl.replace(/\/$/, "");
+  const response = await fetchImpl(`${root}/api/v1/emulator/reset`, { method: "POST" });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`emulator reset failed: ${response.status} ${detail}`);
+  }
+}
+
 export async function main(argv: string[], fetchImpl: typeof fetch = fetch): Promise<void> {
   const parsed = parseArgs(argv);
   if (!parsed.ok) {
     throw new Error(parsed.error);
   }
+  await resetEmulator(parsed.baseUrl, fetchImpl);
   const events = planReports(parsed.config);
   await postReports(events, parsed.baseUrl, fetchImpl);
 }

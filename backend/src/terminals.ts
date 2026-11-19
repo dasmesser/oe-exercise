@@ -72,6 +72,18 @@ async function prepareTerminals(db: D1Database): Promise<void> {
   );
 }
 
+/** Clears reports, positions, visibility, and access history so a run starts from a blank slate. */
+export async function resetTerminals(db: D1Database): Promise<void> {
+  await ensureTerminals(db);
+  await db
+    .prepare(
+      `UPDATE terminals
+       SET status = 'active', last_report_at = NULL, x = NULL, y = NULL, visibility = 0`,
+    )
+    .run();
+  await db.prepare(`DELETE FROM access_history`).run();
+}
+
 export async function listTerminals(db: D1Database): Promise<TerminalRecord[]> {
   const { results } = await db
     .prepare(`SELECT slug, status, last_report_at, x, y, visibility FROM terminals`)

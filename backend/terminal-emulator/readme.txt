@@ -5,6 +5,7 @@ npm run simulate -- --turns 4 \
   --team bravo --x 0 --y 50 --speed 2 --will-get-lost \
   --team charlie --x 40 --y 40 --speed 1 --will-get-lost --lost-after 3
 
+On start, the emulator clears every terminal. Reports, positions, visibility, and access history are removed before the first new report.
 --base-url defaults to http://127.0.0.1:8787.
 --turns is how many rounds the run lasts.
 Each team needs --x, --y, and --speed.
