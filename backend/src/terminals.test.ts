@@ -139,8 +139,7 @@ test("querying returns one team's coordinates or every team for Command", async 
   const alpha = await postApi("/api/v1/querying", { team: "Alpha" });
   assert.equal(alpha.status, 200);
   assert.equal(alpha.body.team, "Alpha");
-  assert.equal(alpha.body.x, 0);
-  assert.equal(alpha.body.y, 100);
+  assert.deepEqual(alpha.body.locations, { Alpha: { x: 0, y: 100 } });
   assert.deepEqual(await readPosition("alpha"), {
     x: 0,
     y: 100,
@@ -162,4 +161,56 @@ test("querying returns one team's coordinates or every team for Command", async 
   const empty = await postApi("/api/v1/querying", {});
   assert.equal(empty.status, 400);
   assert.equal(empty.body.error, "invalid_body");
+});
+
+test("querying returns the caller and every team that caller can see", async () => {
+  await resetTerminals();
+  const recent = new Date(Date.now() - 30_000);
+  await reportingApi(db, "alpha", recent, { x: 1, y: 2 });
+  await reportingApi(db, "bravo", recent, { x: 3, y: 4 });
+  await reportingApi(db, "charlie", recent, { x: 5, y: 6 });
+  const grant = await postApi("/api/v1/permissions", { Grant: "Alpha", VisibilityOn: "Bravo" });
+  assert.equal(grant.status, 200);
+
+  const alpha = await postApi("/api/v1/querying", { team: "Alpha" });
+  assert.equal(alpha.status, 200);
+  assert.deepEqual(alpha.body.locations, {
+    Alpha: { x: 1, y: 2 },
+    Bravo: { x: 3, y: 4 },
+  });
+
+  const bravo = await postApi("/api/v1/querying", { team: "Bravo" });
+  assert.deepEqual(bravo.body.locations, { Bravo: { x: 3, y: 4 } });
+});
+
+test("a team declared lost drops visibility in both directions and keeps unrelated grants", async () => {
+  await resetTerminals();
+  const now = new Date();
+  await reportingApi(db, "alpha", new Date(now.getTime() - 121_000), { x: 1, y: 2 });
+  await reportingApi(db, "bravo", new Date(now.getTime() - 30_000), { x: 3, y: 4 });
+  await reportingApi(db, "charlie", new Date(now.getTime() - 30_000), { x: 5, y: 6 });
+  await postApi("/api/v1/permissions", { Grant: "Alpha", VisibilityOn: "Hotel" });
+  await postApi("/api/v1/permissions", { Grant: "Bravo", VisibilityOn: "Alpha" });
+  await postApi("/api/v1/permissions", { Grant: "Bravo", VisibilityOn: "Charlie" });
+
+  const declared = await queryingApi(db, now);
+  assert.deepEqual(declared.declaredLost, ["alpha"]);
+
+  const bravo = await postApi("/api/v1/querying", { team: "Bravo" });
+  assert.deepEqual(bravo.body.locations, {
+    Bravo: { x: 3, y: 4 },
+    Charlie: { x: 5, y: 6 },
+  });
+  const alpha = await postApi("/api/v1/querying", { team: "Alpha" });
+  assert.deepEqual(alpha.body.locations, { Alpha: { x: 1, y: 2 } });
+
+  const bravoRow = await db.prepare("SELECT visibility FROM terminals WHERE slug = 'bravo'").first<{ visibility: number }>();
+  assert.equal(bravoRow?.visibility, 32);
+  const { results } = await db
+    .prepare("SELECT viewer, target FROM access_history WHERE operation = 'lost' ORDER BY viewer, target")
+    .all<{ viewer: string; target: string }>();
+  assert.deepEqual(results, [
+    { viewer: "alpha", target: "hotel" },
+    { viewer: "bravo", target: "alpha" },
+  ]);
 });

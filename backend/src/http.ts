@@ -4,6 +4,7 @@ import { permissionsApi } from "./permissions.ts";
 import { queryingApi } from "./querying.ts";
 import { reportingApi } from "./reporting.ts";
 import type { TerminalRecord } from "./terminals.ts";
+import { hasVisibility } from "./visibility.ts";
 
 type QuerySubject = { kind: "command" } | { kind: "team"; team: Team };
 
@@ -84,16 +85,25 @@ function parseQuerySubject(body: unknown): { ok: true; subject: QuerySubject } |
   return { ok: true, subject: { kind: "team", team } };
 }
 
-function locationView(terminals: TerminalRecord[], subject: QuerySubject): { team: string; x: number | null; y: number | null } | { team: "Command"; locations: Record<string, { x: number | null; y: number | null }> } {
+function locationView(
+  terminals: TerminalRecord[],
+  subject: QuerySubject,
+): { team: string; locations: Record<string, { x: number | null; y: number | null }> } {
+  const locations: Record<string, { x: number | null; y: number | null }> = {};
   if (subject.kind === "command") {
-    const locations: Record<string, { x: number | null; y: number | null }> = {};
     for (const terminal of terminals) {
       locations[terminal.name] = { x: terminal.x, y: terminal.y };
     }
     return { team: "Command", locations };
   }
-  const terminal = terminals.find((item) => item.slug === subject.team.slug);
-  return { team: subject.team.name, x: terminal?.x ?? null, y: terminal?.y ?? null };
+  const viewer = terminals.find((terminal) => terminal.slug === subject.team.slug);
+  for (const terminal of terminals) {
+    const seesSelf = terminal.slug === subject.team.slug;
+    if (seesSelf || (viewer !== undefined && hasVisibility(viewer.visibility, terminal.slug))) {
+      locations[terminal.name] = { x: terminal.x, y: terminal.y };
+    }
+  }
+  return { team: subject.team.name, locations };
 }
 
 function readCoordinateInput(body: unknown): { x: unknown; y: unknown } | undefined {
