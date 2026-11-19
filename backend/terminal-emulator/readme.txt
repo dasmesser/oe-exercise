@@ -1,0 +1,15 @@
+Run the terminal emulator from the project root. Node must be on PATH.
+
+npm run simulate -- --turns 4 \
+  --team alpha --x 10 --y 20 --speed 3 \
+  --team bravo --x 0 --y 50 --speed 2 --will-get-lost \
+  --team charlie --x 40 --y 40 --speed 1 --will-get-lost --lost-after 3
+
+--base-url defaults to http://127.0.0.1:8787.
+--turns is how many rounds the run lasts.
+Each team needs --x, --y, and --speed.
+--will-get-lost stops that team after one report.
+--lost-after N stops it after N reports.
+A team without either flag reports on every turn.
+Each later report moves x and y by at most the speed, and stays inside 0 to 100.
+The first report is the initial position.
