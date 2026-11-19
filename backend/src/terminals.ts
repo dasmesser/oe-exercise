@@ -7,22 +7,20 @@ export type TerminalRecord = {
   name: string;
   status: TerminalStatus;
   lastReportAt: string | null;
+  x: number | null;
+  y: number | null;
 };
 
 type TerminalRow = {
   slug: string;
   status: TerminalStatus;
   last_report_at: string | null;
+  x: number | null;
+  y: number | null;
 };
 
-let schemaReady: Promise<void> | undefined;
-
 export function ensureTerminals(db: D1Database): Promise<void> {
-  schemaReady ??= prepareTerminals(db).catch((error: unknown) => {
-    schemaReady = undefined;
-    throw error;
-  });
-  return schemaReady;
+  return prepareTerminals(db);
 }
 
 async function prepareTerminals(db: D1Database): Promise<void> {
@@ -35,6 +33,14 @@ async function prepareTerminals(db: D1Database): Promise<void> {
       )`,
     )
     .run();
+  const columns = await db.prepare(`PRAGMA table_info(terminals)`).all<{ name: string }>();
+  const names = new Set(columns.results.map((column) => column.name));
+  if (!names.has("x")) {
+    await db.prepare(`ALTER TABLE terminals ADD COLUMN x REAL`).run();
+  }
+  if (!names.has("y")) {
+    await db.prepare(`ALTER TABLE terminals ADD COLUMN y REAL`).run();
+  }
   await db
     .prepare(`CREATE INDEX IF NOT EXISTS terminals_by_status ON terminals (status)`)
     .run();
@@ -52,7 +58,7 @@ async function prepareTerminals(db: D1Database): Promise<void> {
 
 export async function listTerminals(db: D1Database): Promise<TerminalRecord[]> {
   const { results } = await db
-    .prepare(`SELECT slug, status, last_report_at FROM terminals`)
+    .prepare(`SELECT slug, status, last_report_at, x, y FROM terminals`)
     .all<TerminalRow>();
   const bySlug = new Map(results.map((row) => [row.slug, row]));
   return TEAMS.map((team) => {
@@ -74,5 +80,7 @@ export function toRecord(row: TerminalRow): TerminalRecord {
     name: team.name,
     status: row.status,
     lastReportAt: row.last_report_at,
+    x: row.x,
+    y: row.y,
   };
 }

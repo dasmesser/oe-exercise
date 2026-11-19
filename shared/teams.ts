@@ -16,3 +16,8 @@ export type TeamSlug = Team["slug"];
 export function teamBySlug(slug: string): Team | undefined {
   return TEAMS.find((team) => team.slug === slug);
 }
+
+export function teamByName(name: string): Team | undefined {
+  const needle = name.toLowerCase();
+  return TEAMS.find((team) => team.name.toLowerCase() === needle || team.slug === needle);
+}

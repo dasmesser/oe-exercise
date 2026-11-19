@@ -1,13 +1,28 @@
+import { teamByName } from "../../shared/teams.ts";
+import type { Team } from "../../shared/teams.ts";
 import { queryingApi } from "./querying.ts";
 import { reportingApi } from "./reporting.ts";
+import type { TerminalRecord } from "./terminals.ts";
+
+type QuerySubject = { kind: "command" } | { kind: "team"; team: Team };
 
 export async function handleTerminalApi(request: Request, env: Env, url: URL): Promise<Response> {
   if (url.pathname === "/api/v1/querying") {
     if (request.method !== "POST") {
       return methodNotAllowed();
     }
+    const subject = parseQuerySubject(await readJson(request));
+    if (!subject.ok) {
+      const status = subject.error === "unknown_team" ? 404 : 400;
+      return json({ api: "querying", error: subject.error }, status);
+    }
     const result = await queryingApi(env.DB, new Date());
-    return json({ api: "querying", ...result });
+    return json({
+      api: "querying",
+      evaluatedAt: result.evaluatedAt,
+      declaredLost: result.declaredLost,
+      ...locationView(result.terminals, subject.subject),
+    });
   }
 
   const reportingMatch = /^\/api\/v1\/reporting\/([a-z]+)$/.exec(url.pathname);
@@ -15,7 +30,12 @@ export async function handleTerminalApi(request: Request, env: Env, url: URL): P
     if (request.method !== "POST") {
       return methodNotAllowed();
     }
-    const result = await reportingApi(env.DB, reportingMatch[1], new Date());
+    const body = await readJson(request);
+    const coordinates = readCoordinateInput(body);
+    if (!coordinates) {
+      return json({ api: "reporting", error: "invalid_coordinates", terminal: null }, 400);
+    }
+    const result = await reportingApi(env.DB, reportingMatch[1], new Date(), coordinates);
     if (!result.ok) {
       return json(
         { api: "reporting", error: result.error, terminal: result.terminal },
@@ -29,6 +49,51 @@ export async function handleTerminalApi(request: Request, env: Env, url: URL): P
     status: 404,
     headers: { "content-type": "text/plain; charset=utf-8" },
   });
+}
+
+function parseQuerySubject(body: unknown): { ok: true; subject: QuerySubject } | { ok: false; error: "invalid_body" | "unknown_team" } {
+  if (typeof body !== "object" || body === null || !("team" in body) || typeof body.team !== "string") {
+    return { ok: false, error: "invalid_body" };
+  }
+  if (body.team.toLowerCase() === "command") {
+    return { ok: true, subject: { kind: "command" } };
+  }
+  const team = teamByName(body.team);
+  if (!team) {
+    return { ok: false, error: "unknown_team" };
+  }
+  return { ok: true, subject: { kind: "team", team } };
+}
+
+function locationView(terminals: TerminalRecord[], subject: QuerySubject): { team: string; x: number | null; y: number | null } | { team: "Command"; locations: Record<string, { x: number | null; y: number | null }> } {
+  if (subject.kind === "command") {
+    const locations: Record<string, { x: number | null; y: number | null }> = {};
+    for (const terminal of terminals) {
+      locations[terminal.name] = { x: terminal.x, y: terminal.y };
+    }
+    return { team: "Command", locations };
+  }
+  const terminal = terminals.find((item) => item.slug === subject.team.slug);
+  return { team: subject.team.name, x: terminal?.x ?? null, y: terminal?.y ?? null };
+}
+
+function readCoordinateInput(body: unknown): { x: unknown; y: unknown } | undefined {
+  if (typeof body !== "object" || body === null || !("x" in body) || !("y" in body)) {
+    return undefined;
+  }
+  return { x: body.x, y: body.y };
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (!text) {
+    return undefined;
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 function json(body: unknown, status = 200): Response {

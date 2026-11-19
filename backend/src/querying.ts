@@ -9,7 +9,7 @@ export type QueryingResult = {
 
 /**
  * Declares active terminals lost when their last report is older than two minutes.
- * Does not write last_report_at, and does not return a lost terminal to active.
+ * Does not write last_report_at or position, and does not return a lost terminal to active.
  * A terminal that has never reported stays active: the two-minute window starts at its last report.
  */
 export async function queryingApi(db: D1Database, now: Date): Promise<QueryingResult> {
