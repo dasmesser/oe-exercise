@@ -149,7 +149,7 @@ I will create a system with the following characteristics:
 - The system assumes 8 teams in the operation: Alpha, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel.
 - Command can see the team's preview of any team sees it and authorize a team to be able to see another team location and also restrict its access. Command cannot restrict a team from seeing their own location.
 - At some point command may deem mission complete and all systems are turned off, it stops transmitting locations and stops accepting locations
-- If a system stops reporting location for 2m (missed the last 4 reports), they will also stop receiving all other team location updates they have access to, as that could mean they are compromised. ALso, other teams will lose visibility over a missing terminal. Command cannot grant visibility to a missing terminal.
+- If a system stops reporting location for 2m (missed the last 4 reports), they will also stop receiving all other team location updates they have access to, as that could mean they are compromised. ALso, other teams will lose visibility over a missing terminal, even if rpeviously granted. Command cannot grant visibility to a missing terminal. A missing terminal is considered a terminal state, in V1 of this application there is no comming back from this.
 - In a V2 of this application we would handle what to do if a dormant terminal comes back online or add a "last known location" for a team
 
 Outcome to prioritize: Accuracy in the reporting of positions and the security of the mision as a whole
