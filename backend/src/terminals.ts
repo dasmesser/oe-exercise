@@ -1,4 +1,4 @@
-import { TEAMS, teamBySlug, type TeamSlug } from "../domain/teams";
+import { TEAMS, teamBySlug, type TeamSlug } from "../../shared/teams";
 
 export type TerminalStatus = "active" | "lost";
 

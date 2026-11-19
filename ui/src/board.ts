@@ -1,4 +1,4 @@
-import { TEAMS, type Team } from "../domain/teams";
+import { TEAMS, type Team } from "../../shared/teams";
 import { escapeHtml } from "./html";
 import { renderGrid } from "./grid";
 

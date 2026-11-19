@@ -1,4 +1,4 @@
-import { ensureTerminals, listTerminals, type TerminalRecord } from "../db/terminals";
+import { ensureTerminals, listTerminals, type TerminalRecord } from "./terminals";
 import { reportWindowCutoff } from "./report-window";
 
 export type QueryingResult = {

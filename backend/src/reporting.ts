@@ -1,5 +1,5 @@
-import { teamBySlug } from "../domain/teams";
-import { ensureTerminals, toRecord, type TerminalRecord } from "../db/terminals";
+import { teamBySlug } from "../../shared/teams";
+import { ensureTerminals, toRecord, type TerminalRecord } from "./terminals";
 
 type TerminalRow = {
   slug: string;

@@ -1,7 +1,7 @@
 import { DurableObject, WorkflowEntrypoint } from "cloudflare:workers";
-import { handleTerminalApi } from "./api/http";
-import { teamBySlug } from "./domain/teams";
-import { renderBoardPage } from "./ui/board";
+import { handleTerminalApi } from "../backend/src/http";
+import { teamBySlug } from "../shared/teams";
+import { renderBoardPage } from "../ui/src/board";
 
 /** Optional SQLite-backed coordination and storage boundary. */
 export class InterviewDurableObject extends DurableObject {
