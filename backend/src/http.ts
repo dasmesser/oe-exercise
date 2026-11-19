@@ -1,5 +1,6 @@
 import { teamByName } from "../../shared/teams.ts";
 import type { Team } from "../../shared/teams.ts";
+import { permissionsApi } from "./permissions.ts";
 import { queryingApi } from "./querying.ts";
 import { reportingApi } from "./reporting.ts";
 import type { TerminalRecord } from "./terminals.ts";
@@ -22,6 +23,24 @@ export async function handleTerminalApi(request: Request, env: Env, url: URL): P
       evaluatedAt: result.evaluatedAt,
       declaredLost: result.declaredLost,
       ...locationView(result.terminals, subject.subject),
+    });
+  }
+
+  if (url.pathname === "/api/v1/permissions") {
+    if (request.method !== "POST") {
+      return methodNotAllowed();
+    }
+    const result = await permissionsApi(env.DB, new Date(), await readJson(request));
+    if (!result.ok) {
+      return json({ api: "permissions", error: result.error }, result.httpStatus);
+    }
+    return json({
+      api: "permissions",
+      operation: result.operation,
+      viewer: result.viewer,
+      target: result.target,
+      visibility: result.visibility,
+      performedAt: result.performedAt,
     });
   }
 

@@ -26,7 +26,8 @@ after(async () => {
 });
 
 async function resetTerminals(): Promise<void> {
-  await db.prepare("UPDATE terminals SET status = 'active', last_report_at = NULL, x = NULL, y = NULL").run();
+  await db.prepare("UPDATE terminals SET status = 'active', last_report_at = NULL, x = NULL, y = NULL, visibility = 0").run();
+  await db.prepare("DELETE FROM access_history").run();
 }
 
 async function readTerminal(slug: string): Promise<{ status: string; last_report_at: string | null }> {

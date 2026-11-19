@@ -8,6 +8,7 @@ type TerminalRow = {
   last_report_at: string | null;
   x: number | null;
   y: number | null;
+  visibility: number;
 };
 
 export type ReportingResult =
@@ -48,7 +49,7 @@ export async function reportingApi(
       `UPDATE terminals
        SET last_report_at = ?1, x = ?2, y = ?3
        WHERE slug = ?4 AND status = 'active'
-       RETURNING slug, status, last_report_at, x, y`,
+       RETURNING slug, status, last_report_at, x, y, visibility`,
     )
     .bind(reportedAt, x, y, team.slug)
     .all<TerminalRow>();
@@ -59,7 +60,7 @@ export async function reportingApi(
   }
 
   const existing = await db
-    .prepare(`SELECT slug, status, last_report_at, x, y FROM terminals WHERE slug = ?1`)
+    .prepare(`SELECT slug, status, last_report_at, x, y, visibility FROM terminals WHERE slug = ?1`)
     .bind(team.slug)
     .first<TerminalRow>();
   if (existing?.status === "lost") {
