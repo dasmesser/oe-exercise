@@ -138,3 +138,30 @@ We assess whether your product, interface, and engineering choices fit the
 problem and whether you understand their consequences. Novelty, a particular
 framework or visual style, code volume, Cloudflare product count, and extra
 process receive no inherent credit.
+
+## System description
+
+I will create a system with the following characteristics:
+- The system will have 2 types of users: command and team leader, TL for short.
+- This system displays a grid of the area of operations, it is gridded with thin black lines and gray background.
+- This system receives constant updates (every 30s) from the location of TL and reports it all to command as color-coded letters in the grid, a letter corresponds to the first letter of the team name
+- TLs can also see the locations of each other, but only if authorized by command, by default they can only see their own location in the grid, along with their team name.
+- The system assumes 8 teams in the operation: Alpha, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel.
+- Command can see the team's preview of any team sees it and authorize a team to be able to see another team location and also restrict its access. Command cannot restrict a team from seeing their own location.
+- At some point command may deem mission complete and all systems are turned off, it stops transmitting locations and stops accepting locations
+- If a system stops reporting location for 2m (missed the last 4 reports), they will also stop receiving all other team location updates they have access to, as that could mean they are compromised. ALso, other teams will lose visibility over a missing terminal. Command cannot grant visibility to a missing terminal.
+- In a V2 of this application we would handle what to do if a dormant terminal comes back online or add a "last known location" for a team
+
+Outcome to prioritize: Accuracy in the reporting of positions and the security of the mision as a whole
+
+Competeing needs to prioritize: If a terminal stops reporting it could well mean the team is in problems an dcutting them off from information may further risk them, but the system will prioritize the operation's security over the safety of a team.
+
+What to leave out: 
+- Team sign-up or variable names. There will always be 8 teams, those teams will always carry the same name. 
+- The terrain background will not accuratelly reflect any environment.
+
+Interactive design: command will be able to grant visibility to a team on another team's location or restric it, the system is also able to oevrride command's permissions and stop sending info to a team.
+
+Technical approach: I will focus on the application and its functionality as described, naturally all sorts of extensibility and flexibility can be added, but that will not be prioritized. The database will be optimized for order and ease of querying, not for extensibility and high-performance. We will use typescript with reusable components, as we will have to create 9 boards: 1 for command, and 1 for each of the 8 teams. I will create test terminals to update the board as I test the application and playwright E2E tests.
+
+Alternative: I could make the application resemble a much more mature product, with a database with perfect cardinality, but this would add nothing to the app and just slow me down.
