@@ -1,6 +1,6 @@
 {
   "name": "oei-candidate-r1455819325",
-  "main": "worker.mjs",
+  "main": "src/index.ts",
   "compatibility_date": "2026-07-15",
 
   "d1_databases": [
