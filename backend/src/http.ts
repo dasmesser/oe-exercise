@@ -2,7 +2,7 @@ import { queryingApi } from "./querying";
 import { reportingApi } from "./reporting";
 
 export async function handleTerminalApi(request: Request, env: Env, url: URL): Promise<Response> {
-  if (url.pathname === "/api/querying") {
+  if (url.pathname === "/api/v1/querying") {
     if (request.method !== "POST") {
       return methodNotAllowed();
     }
@@ -10,7 +10,7 @@ export async function handleTerminalApi(request: Request, env: Env, url: URL): P
     return json({ api: "querying", ...result });
   }
 
-  const reportingMatch = /^\/api\/reporting\/([a-z]+)$/.exec(url.pathname);
+  const reportingMatch = /^\/api\/v1\/reporting\/([a-z]+)$/.exec(url.pathname);
   if (reportingMatch) {
     if (request.method !== "POST") {
       return methodNotAllowed();
