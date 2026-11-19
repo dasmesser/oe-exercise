@@ -1,5 +1,5 @@
-import { queryingApi } from "./querying";
-import { reportingApi } from "./reporting";
+import { queryingApi } from "./querying.ts";
+import { reportingApi } from "./reporting.ts";
 
 export async function handleTerminalApi(request: Request, env: Env, url: URL): Promise<Response> {
   if (url.pathname === "/api/v1/querying") {

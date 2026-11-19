@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "test": "node --experimental-strip-types --test backend/src/*.test.ts",
     "typecheck": "tsc --noEmit",
     "types": "wrangler types"
   },
   "devDependencies": {
+    "miniflare": "4.20260708.1",
     "typescript": "5.9.3",
     "wrangler": "4.110.0"
   }

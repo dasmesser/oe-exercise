@@ -1,5 +1,5 @@
-import { ensureTerminals, listTerminals, type TerminalRecord } from "./terminals";
-import { reportWindowCutoff } from "./report-window";
+import { ensureTerminals, listTerminals, type TerminalRecord } from "./terminals.ts";
+import { reportWindowCutoff } from "./report-window.ts";
 
 export type QueryingResult = {
   evaluatedAt: string;

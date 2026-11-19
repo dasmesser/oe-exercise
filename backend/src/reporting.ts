@@ -1,5 +1,5 @@
-import { teamBySlug } from "../../shared/teams";
-import { ensureTerminals, toRecord, type TerminalRecord } from "./terminals";
+import { teamBySlug } from "../../shared/teams.ts";
+import { ensureTerminals, toRecord, type TerminalRecord } from "./terminals.ts";
 
 type TerminalRow = {
   slug: string;
